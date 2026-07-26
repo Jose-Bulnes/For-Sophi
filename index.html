@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #0f0f13; /* Fondo oscuro romántico estilo noche */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+
+        /* Pantalla de inicio con el botón de play minimalista */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0f0f13;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1s ease;
+        }
+
+        .play-btn {
+            background: none;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            border-color: #ff4b72;
+        }
+
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 25px solid rgba(255, 255, 255, 0.8);
+            margin-left: 5px;
+            transition: border-left-color 0.3s ease;
+        }
+
+        .play-btn:hover .play-icon {
+            border-left-color: #ff4b72;
+        }
+
+        /* Cuadrícula que divide la pantalla en filas y columnas */
+        #grid-container {
+            display: grid;
+            width: 100vw;
+            height: 100vh;
+            gap: 2px;
+            padding: 2px;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .grid-cell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Definición de la animación de morfismo con tiempos variables inyectados por JS */
+        .morph-shape {
+            fill: #ff4b72;
+            transform-origin: center;
+            animation: transformAnim infinite ease-in-out;
+        }
+
+        @keyframes transformAnim {
+            0% {
+                d: path("M100 10 L125 75 L195 75 L138 115 L160 180 L100 140 L40 180 L62 115 L5 75 L75 75 Z");
+                transform: rotate(0deg) scale(0.4);
+                opacity: 0.2;
+            }
+            50% {
+                transform: rotate(180deg) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                d: path("M30 30 L170 30 L170 170 L30 170 Z");
+                transform: rotate(360deg) scale(0.5);
+                opacity: 0.2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <button class="play-btn" id="start-btn" aria-label="Reproducir">
+            <div class="play-icon"></div>
+        </button>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="Maluma - ADMV (Letra Lyrics).mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="grid-container"></div>
+
+    <script>
+        // 1. LISTA DE IMÁGENES: Agrega aquí las rutas de todas tus fotos
+        const imagesList = [
+            "imagenes/1.jpeg",
+            "imagenes/2.jpeg",
+            "imagenes/3.jpeg",
+            "imagenes/4.jpeg",
+            "imagenes/5.jpeg",
+            "imagenes/6.jpeg",
+            "imagenes/7.jpeg",
+            "imagenes/8.jpeg",
+            "imagenes/9.jpeg",
+            "imagenes/10.jpeg",
+            "imagenes/11.jpeg",
+            "imagenes/12.jpeg",
+            "imagenes/13.jpeg",
+            "imagenes/14.jpeg",
+            "imagenes/15.jpeg",
+            "imagenes/16.jpeg",
+            "imagenes/17.jpeg",
+            "imagenes/18.jpeg",
+            "imagenes/19.jpeg",
+            "imagenes/20.jpeg",
+            "imagenes/21.jpeg",
+            "imagenes/22.jpeg",
+            "imagenes/23.jpeg",
+            "imagenes/24.jpeg",
+            "imagenes/25.jpeg",
+            "imagenes/26.jpeg",
+            "imagenes/27.jpeg",
+            "imagenes/28.jpeg",
+            "imagenes/29.jpeg",
+            "imagenes/30.jpeg",
+            "imagenes/31.jpeg",
+            "imagenes/32.jpeg",
+            "imagenes/33.jpeg",
+            "imagenes/34.jpeg",
+            "imagenes/35.jpeg",
+            "imagenes/36.jpeg",
+            "imagenes/37.jpeg",
+            "imagenes/38.jpeg",
+            "imagenes/39.jpeg",
+            "imagenes/40.jpeg",
+            "imagenes/41.jpeg",
+            "imagenes/42.jpeg",
+            "imagenes/43.jpeg",
+            "imagenes/44.jpeg",
+            "imagenes/45.jpeg",
+            "imagenes/46.jpeg",
+            "imagenes/47.jpeg",
+            "imagenes/48.jpeg",
+            "imagenes/49.jpeg",
+            "imagenes/50.jpeg",
+            "imagenes/51.jpeg",
+            "imagenes/52.jpeg",
+            "imagenes/53.jpeg",
+            "imagenes/54.jpeg",
+            "imagenes/55.jpeg",
+            "imagenes/56.jpeg",
+            "imagenes/57.jpeg",
+            "imagenes/58.jpeg",
+            "imagenes/59.jpeg",
+            "imagenes/60.jpeg",
+            "imagenes/61.jpeg",
+            "imagenes/62.jpeg",
+            "imagenes/63.jpeg",
+            "imagenes/64.jpeg",
+            "imagenes/65.jpeg",
+            "imagenes/66.jpeg",
+            "imagenes/67.jpeg",
+            "imagenes/68.jpeg",
+            "imagenes/69.jpeg",
+            "imagenes/70.jpeg",
+            "imagenes/71.jpeg",
+            "imagenes/72.jpeg",
+            "imagenes/73.jpeg",
+            "imagenes/74.jpeg",
+            "imagenes/75.jpeg",
+            "imagenes/76.jpeg",
+            "imagenes/77.jpeg",
+            "imagenes/78.jpeg",
+            "imagenes/79.jpeg",
+            "imagenes/80.jpeg",
+            "imagenes/81.jpeg",
+            "imagenes/82.jpeg",
+            "imagenes/83.jpeg"
+            
+        ];
+
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gridContainer = document.getElementById('grid-container');
+        const bgMusic = document.getElementById('bg-music');
+        const startBtn = document.getElementById('start-btn');
+
+        startBtn.addEventListener('click', () => {
+            // Reproducir música y ocultar pantalla de bienvenida
+            bgMusic.play().catch(e => console.log("Audio play blocked:", e));
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                gridContainer.style.opacity = '1';
+                initGallery();
+            }, 1000);
+        });
+
+        function initGallery() {
+            const cols = 10;
+            const rows = 7;
+            const totalCells = cols * rows;
+
+            gridContainer.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            gridContainer.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+
+                cell.innerHTML = `
+                    <svg viewBox="0 0 200 200">
+                        <defs>
+                            <clipPath id="clip-${i}">
+                                <path class="morph-shape" id="path-${i}" />
+                            </clipPath>
+                        </defs>
+                        <image href="" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-${i})" />
+                    </svg>
+                `;
+
+                gridContainer.appendChild(cell);
+
+                const pathElement = cell.querySelector(`#path-${i}`);
+                const duration = (Math.random() * 3 + 3).toFixed(2);
+                const delay = (Math.random() * 4).toFixed(2);
+                pathElement.style.animationDuration = `${duration}s`;
+                pathElement.style.animationDelay = `-${delay}s`;
+
+                setRandomImage(cell, i);
+            }
+        }
+
+        function setRandomImage(cell, index) {
+            const imageElement = cell.querySelector('image');
+            
+            // Elegir imagen aleatoria
+            const randomImg = imagesList[Math.floor(Math.random() * imagesList.length)];
+            imageElement.setAttribute('href', randomImg);
+
+            // Cambiar de imagen cada cierto tiempo (sincronizado de forma aproximada con el ciclo de animación)
+            const nextChange = Math.random() * 2000 + 4000; // Entre 4 y 6 segundos
+            setTimeout(() => {
+                setRandomImage(cell, index);
+            }, nextChange);
+        }
+    </script>
+</body>
+</html>
